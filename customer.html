@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F8FCB">
+<title>My Khata - Customer Portal</title>
+<style>
+:root{--bg:#F4F5F7;--card:#fff;--ink:#111;--soft:#5F6670;--line:rgba(17,17,17,.13);--acc:#2F8FCB;--acc2:#4DA3DB;--ok:#1e9e5a;--bad:#d64545;--warn:#c98a00}
+@media(prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f25;--ink:#eef0f3;--soft:#9aa3ad;--line:rgba(255,255,255,.14)}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top-in{max-width:1100px;margin:0 auto;display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800}
+.searchbar{flex:1 1 220px;order:5;min-width:0}.searchbar input{width:100%;padding:10px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg)}
+.loc-chip{margin-left:auto;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 12px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic{position:relative;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:18px}
+.ic i{position:absolute;top:-5px;right:-5px;background:var(--bad);color:#fff;border-radius:99px;font:700 11px/1 system-ui;padding:3px 6px;font-style:normal}
+.tabs{max-width:1100px;margin:0 auto;display:flex;gap:4px;padding:0 12px 8px;overflow-x:auto}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:99px;color:var(--soft);font-weight:600;white-space:nowrap}
+.tabs button.on{background:var(--acc);color:#fff}
+@media(min-width:800px){.searchbar{order:0;flex:1 1 auto;margin:0 8px}.loc-chip{margin-left:0}}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 12px 80px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar select,.bar input{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.bar .grow{flex:1 1 160px}
+h2{margin:18px 0 8px;font-size:18px}h3{margin:0 0 6px}
+.note{color:var(--soft);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.shop{display:flex;flex-direction:column;gap:8px}
+.shop-h{display:flex;gap:10px;align-items:center}
+.av{width:52px;height:52px;border-radius:14px;background:var(--acc2);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.shop-h b{display:block;overflow-wrap:anywhere}
+.meta{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(47,143,203,.14);color:var(--acc)}
+.pill.open,.pill.completed{background:rgba(30,158,90,.14);color:var(--ok)}
+.pill.closed,.pill.cancelled{background:rgba(214,69,69,.14);color:var(--bad)}
+.pill.pending{background:rgba(201,138,0,.15);color:var(--warn)}
+.pill.processing{background:rgba(120,80,200,.14);color:#7a50c8}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.bad{background:var(--bad)}.btn.sm{padding:6px 10px;font-size:13px}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.full{width:100%}
+.prod img.pi,.pi-ph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:34px}
+.price{font-weight:800;font-size:17px}
+.empty{text-align:center;color:var(--soft);padding:34px 10px}
+#overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){#overlay{align-items:center}}
+.sheet{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{border-radius:20px}}
+.sheet.right{max-width:440px}
+.field{display:block;margin-bottom:10px}.field span{display:block;font-size:12px;font-weight:700;color:var(--soft);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row.sp{justify-content:space-between}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.qty button{border:0;background:var(--bg);width:34px;height:34px;font-size:18px}.qty span{min-width:34px;text-align:center;font-weight:700}
+.line{padding:10px 0;border-bottom:1px solid var(--line)}.line:last-child{border:0}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px;font-weight:700}.seg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.msg{font-size:13px;margin:6px 0;color:var(--bad)}.msg.ok{color:var(--ok)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);background:#111;color:#fff;padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.code{font:700 15px ui-monospace,Menlo,monospace;background:var(--bg);border:1px dashed var(--line);padding:3px 8px;border-radius:8px}
+.back{border:0;background:none;color:var(--acc);font-weight:700;padding:0;margin-bottom:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+</style>
+</head><body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="customer.html" aria-label="My Khata Customer Portal"><span class="logo">K</span><b>My Khata</b></a>
+    <div class="searchbar"><input id="q" type="search" placeholder="Search products or shops&hellip;" autocomplete="off" aria-label="Search"></div>
+    <button class="loc-chip" id="loc-btn" type="button" aria-label="Change location"><span aria-hidden="true">&#128205;</span> <span id="loc-txt">Detecting&hellip;</span></button>
+    <button class="ic" id="cart-btn" type="button" aria-label="Open cart"><span aria-hidden="true">&#128722;</span><i id="cart-n" hidden>0</i></button>
+    <button class="ic" id="acct-btn" type="button" aria-label="Account"><span aria-hidden="true">&#128100;</span></button>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-v="shops" class="on">Shops</button>
+    <button data-v="products">Products</button>
+    <button data-v="orders">My Orders</button>
+    <button data-v="profile">Profile</button>
+  </nav>
+</header>
+<main id="app" class="wrap" aria-live="polite"></main>
+<div id="overlay" hidden></div>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+// Shared by customer.html and store.html. No secrets here.
+(function (root) {
+  'use strict';
+
+  const COUNTRIES = {
+    PK: 'Pakistan', IN: 'India', BD: 'Bangladesh', AF: 'Afghanistan', LK: 'Sri Lanka', NP: 'Nepal',
+    AE: 'United Arab Emirates', SA: 'Saudi Arabia', QA: 'Qatar', KW: 'Kuwait', OM: 'Oman', BH: 'Bahrain',
+    IR: 'Iran', IQ: 'Iraq', JO: 'Jordan', TR: 'Turkey', EG: 'Egypt', GB: 'United Kingdom', US: 'United States',
+    CA: 'Canada', AU: 'Australia', DE: 'Germany', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands',
+    MY: 'Malaysia', SG: 'Singapore', ID: 'Indonesia', CN: 'China', JP: 'Japan', KR: 'South Korea',
+    RU: 'Russia', ZA: 'South Africa', NG: 'Nigeria', KE: 'Kenya', MA: 'Morocco', BR: 'Brazil', MX: 'Mexico'
+  };
+
+  // name, latitude, longitude (approximate city centres). Other cities are looked up by geocoding.
+  const CITIES = {
+    PK: [['Karachi', 24.8607, 67.0011], ['Lahore', 31.5204, 74.3587], ['Islamabad', 33.6844, 73.0479], ['Rawalpindi', 33.5651, 73.0169],
+         ['Faisalabad', 31.4504, 73.135], ['Multan', 30.1575, 71.5249], ['Peshawar', 34.0151, 71.5249], ['Quetta', 30.1798, 66.975],
+         ['Hyderabad', 25.396, 68.3578], ['Sialkot', 32.4945, 74.5229], ['Gujranwala', 32.1877, 74.1945], ['Sukkur', 27.7052, 68.8574],
+         ['Bahawalpur', 29.3956, 71.6836]],
+    IN: [['Delhi', 28.6139, 77.209], ['Mumbai', 19.076, 72.8777], ['Bengaluru', 12.9716, 77.5946], ['Hyderabad', 17.385, 78.4867],
+         ['Kolkata', 22.5726, 88.3639], ['Chennai', 13.0827, 80.2707], ['Ahmedabad', 23.0225, 72.5714]],
+    AE: [['Dubai', 25.2048, 55.2708], ['Abu Dhabi', 24.4539, 54.3773], ['Sharjah', 25.3463, 55.4209]],
+    SA: [['Riyadh', 24.7136, 46.6753], ['Jeddah', 21.4858, 39.1925], ['Makkah', 21.3891, 39.8579], ['Madinah', 24.5247, 39.5692], ['Dammam', 26.4207, 50.0888]],
+    GB: [['London', 51.5074, -0.1278], ['Manchester', 53.4808, -2.2426], ['Birmingham', 52.4862, -1.8904], ['Glasgow', 55.8642, -4.2518]],
+    US: [['New York', 40.7128, -74.006], ['Los Angeles', 34.0522, -118.2437], ['Chicago', 41.8781, -87.6298], ['Houston', 29.7604, -95.3698], ['Dallas', 32.7767, -96.797]],
+    BD: [['Dhaka', 23.8103, 90.4125], ['Chittagong', 22.3569, 91.7832]],
+    AF: [['Kabul', 34.5553, 69.2075], ['Kandahar', 31.6289, 65.7372]],
+    CA: [['Toronto', 43.6532, -79.3832], ['Vancouver', 49.2827, -123.1207]],
+    AU: [['Sydney', -33.8688, 151.2093], ['Melbourne', -37.8136, 144.9631]],
+    QA: [['Doha', 25.2854, 51.531]], KW: [['Kuwait City', 29.3759, 47.9774]], OM: [['Muscat', 23.5859, 58.4059]],
+    TR: [['Istanbul', 41.0082, 28.9784]], EG: [['Cairo', 30.0444, 31.2357]], MY: [['Kuala Lumpur', 3.139, 101.6869]],
+    ID: [['Jakarta', -6.2088, 106.8456]]
+  };
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // only https images or small data: images are ever put in <img src>
+  const safeImg = u => (typeof u === 'string' && (/^https:\/\//i.test(u) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u))) ? u : '';
+  const validCoord = (lat, lng) => lat != null && lng != null && lat !== '' && lng !== '' &&
+    isFinite(+lat) && isFinite(+lng) && Math.abs(+lat) <= 90 && Math.abs(+lng) <= 180 && !(+lat === 0 && +lng === 0);
+
+  // Haversine great-circle distance in km
+  function haversine(lat1, lon1, lat2, lon2) {
+    const R = 6371.0088, rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+  const fmtDist = km => km == null ? '' : km < 1 ? Math.round(km * 1000) + ' m' : km < 100 ? km.toFixed(1) + ' km' : Math.round(km).toLocaleString('en-US') + ' km';
+
+  /**
+   * Adds .distance (km or null) to each shop and returns { located:[...], missing:[...] }.
+   * Missing = shop (or customer) has no valid coordinates. Shops without coordinates are always a separate list.
+   * mode: 'near' | 'far' | 'az'
+   */
+  function sortShops(shops, loc, mode) {
+    const have = loc && validCoord(loc.lat, loc.lng);
+    const withD = shops.map(s => Object.assign({}, s, {
+      distance: (have && validCoord(s.lat, s.lng)) ? haversine(+loc.lat, +loc.lng, +s.lat, +s.lng) : null
+    }));
+    const hasC = s => validCoord(s.lat, s.lng);
+    const byName = (a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: 'base' });
+    const located = withD.filter(hasC), missing = withD.filter(s => !hasC(s)).sort(byName);
+    if (mode === 'az') located.sort(byName);
+    else if (mode === 'far') located.sort((a, b) => (b.distance == null ? -1 : b.distance) - (a.distance == null ? -1 : a.distance) || byName(a, b));
+    else located.sort((a, b) => (a.distance == null ? 1e12 : a.distance) - (b.distance == null ? 1e12 : b.distance) || byName(a, b));
+    return { located, missing };
+  }
+
+  const tmo = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), ms))]);
+  async function getJSON(u, ms) { const r = await tmo(fetch(u), ms || 6000); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }
+
+  // Approximate location from IP. The IP address itself is never stored or used as an ID.
+  async function ipLocate() {
+    const norm = (c, cc, city, la, lo) => ({ country: c || '', cc: String(cc || '').toUpperCase(), city: city || '',
+      lat: validCoord(la, lo) ? +la : null, lng: validCoord(la, lo) ? +lo : null });
+    try { const j = await getJSON('https://ipwho.is/'); if (j && j.success !== false && (j.country_code || j.country)) return norm(j.country, j.country_code, j.city, j.latitude, j.longitude); } catch (e) {}
+    try { const j = await getJSON('https://get.geojs.io/v1/ip/geo.json'); if (j && (j.country_code || j.country)) return norm(j.country, j.country_code, j.city, j.latitude, j.longitude); } catch (e) {}
+    return null;
+  }
+
+  // City -> coordinates: built-in list first, then Open-Meteo geocoding (free, no key)
+  async function cityCoords(cc, city) {
+    const q = String(city || '').trim().toLowerCase(); if (!q) return null;
+    const hit = (CITIES[cc] || []).find(c => c[0].toLowerCase() === q);
+    if (hit) return { lat: hit[1], lng: hit[2], name: hit[0] };
+    try {
+      const j = await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name=' + encodeURIComponent(city.trim()), 7000);
+      const r = (j.results || []).find(x => !cc || String(x.country_code).toUpperCase() === cc) || null;
+      if (r && validCoord(r.latitude, r.longitude)) return { lat: r.latitude, lng: r.longitude, name: r.name };
+    } catch (e) {}
+    return null;
+  }
+
+  const api = { COUNTRIES, CITIES, esc, safeImg, validCoord, haversine, fmtDist, sortShops, ipLocate, cityCoords, tmo };
+  root.KP = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// My Khata - Customer Portal. No AI, no ads, no third-party trackers.
+(function () {
+  'use strict';
+  const { COUNTRIES, CITIES, esc, safeImg, validCoord, fmtDist, sortShops, ipLocate, cityCoords } = window.KP;
+  const C = window.KHATA_CFG, ls = localStorage;
+  const $ = s => document.querySelector(s);
+  const jget = (k, d) => { try { const v = JSON.parse(ls.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const jset = (k, v) => { try { ls.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const CUR = { PK: 'Rs', IN: '\u20B9', AE: 'AED', SA: 'SAR', GB: '\u00A3', US: '$', CA: 'CA$', AU: 'A$', BD: '\u09F3', QA: 'QAR', KW: 'KWD', OM: 'OMR', TR: 'TRY', EG: 'EGP' };
+  const money = (n, cc) => ((CUR[cc] || '') + ' ' + (+n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })).trim();
+  const num = n => String(+(+n).toFixed(3));
+  const dt = s => new Date(s).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+  if (!window.supabase || !C || !C.URL) { document.body.innerHTML = '<p style="padding:24px;font-family:sans-serif">Could not load the app. Check your internet connection and config.js.</p>'; return; }
+  // separate session key: customer login never touches the Shop Owner login
+  const sb = window.supabase.createClient(C.URL, C.KEY, { auth: { storageKey: 'sb-customer', persistSession: true, autoRefreshToken: true } });
+
+  const S = {
+    user: null, profile: jget('kc_profile', null), loc: jget('kc_loc', null),
+    shops: [], counts: {}, shopsLoaded: false, products: [], cats: [], prodLoading: false, prodErr: '',
+    cart: jget('kc_cart', []), sort: ls.getItem('kc_sort') || 'near', psort: 'near',
+    view: 'shops', shopId: null, q: '', cat: '', countryF: '', orders: null, ordErr: ''
+  };
+
+  /* ---------------- small UI helpers ---------------- */
+  let tT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3200); }
+  function sheet(html, cls) { const o = $('#overlay'); o.innerHTML = '<div class="sheet ' + (cls || '') + '" role="dialog" aria-modal="true">' + html + '</div>'; o.hidden = false; }
+  function closeSheet() { const o = $('#overlay'); o.hidden = true; o.innerHTML = ''; }
+  const ERR = {
+    not_authenticated: 'Please log in first.', no_customer_profile: 'Please complete your profile first.', empty_cart: 'Your cart is empty.',
+    shop_unavailable: 'A shop in your cart is no longer available.', own_shop: 'You cannot order from your own shop.',
+    bad_qty: 'Invalid quantity.', bad_transition: 'This order can no longer be changed.', already_registered: 'You are already registered.',
+    phone_in_use: 'This phone number is already registered with another account.', bad_country: 'Please select a country.', name_required: 'Please enter your name.'
+  };
+  function errMsg(e) {
+    const m = String((e && e.message) || e || '');
+    let x = m.match(/out_of_stock:(.*)$/); if (x) return '"' + x[1] + '" is out of stock or has less quantity than you asked for.';
+    x = m.match(/shop_closed:(.*)$/); if (x) return x[1] + ' is closed right now.';
+    for (const k in ERR) if (m.indexOf(k) >= 0) return ERR[k];
+    return m || 'Something went wrong. Please try again.';
+  }
+
+  /* ---------------- location ---------------- */
+  const locLabel = () => !S.loc ? 'Set location' : (S.loc.source === 'gps' ? 'Near me (GPS)' : [S.loc.city, S.loc.country || S.loc.cc].filter(Boolean).join(', ') || 'Set location');
+  function paintLoc() { $('#loc-txt').textContent = locLabel(); }
+  function setLoc(l) { S.loc = l; jset('kc_loc', l); paintLoc(); render(); if (S.view === 'products') loadProducts(); }
+
+  async function detectIP(manual) {
+    const r = await ipLocate();
+    if (!r) { if (manual) toast('Could not detect location from IP. Choose it manually.'); return false; }
+    setLoc({ source: 'ip', country: r.country, cc: r.cc, city: r.city, lat: r.lat, lng: r.lng, t: Date.now() });
+    if (manual) toast('Approximate location updated (IP based)');
+    return true;
+  }
+  function shareGPS() {
+    const msg = $('#gps-msg'); const say = (t, ok) => { if (msg) { msg.textContent = t; msg.className = 'msg' + (ok ? ' ok' : ''); } else toast(t); };
+    if (!navigator.geolocation || !window.isSecureContext) { say('Precise location needs a secure (https) page and a supported browser. You can use IP or manual location instead.'); return; }
+    say('Waiting for permission\u2026', true);
+    navigator.geolocation.getCurrentPosition(p => {
+      const prev = S.loc || {};
+      // precise coordinates stay on this device only (never sent to the server)
+      setLoc({ source: 'gps', country: prev.country || '', cc: prev.cc || '', city: prev.city || '', lat: p.coords.latitude, lng: p.coords.longitude, t: Date.now() });
+      closeSheet(); toast('Location shared. Distances updated.');
+    }, err => {
+      say(err.code === 1 ? 'Permission denied. No problem - you can keep shopping with your approximate or manual location.' :
+          err.code === 3 ? 'Location request timed out. Please try again.' : 'Location is not available right now.');
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 });
+  }
+  async function applyManual() {
+    const cc = $('#m-cc').value, city = $('#m-city').value.trim(); const msg = $('#m-msg');
+    if (!cc) { msg.textContent = 'Please select a country.'; return; }
+    if (!city) { msg.textContent = 'Please enter a city.'; return; }
+    msg.textContent = 'Updating\u2026'; msg.className = 'msg ok';
+    const c = await cityCoords(cc, city);
+    setLoc({ source: 'manual', country: COUNTRIES[cc] || cc, cc, city: c ? c.name : city, lat: c ? c.lat : null, lng: c ? c.lng : null, t: Date.now() });
+    closeSheet();
+    toast(c ? 'Location updated' : 'City saved, but its coordinates were not found, so distances cannot be shown.');
+  }
+  function openLoc() {
+    const cc0 = (S.loc && S.loc.cc) || '';
+    sheet('<h3>Your location</h3><p class="note">Current: <b>' + esc(locLabel()) + '</b>. Sharing your exact location is optional - nothing precise is collected without your permission.</p>' +
+      '<h2>1. Share My Location</h2><button class="btn full" data-act="gps">&#128205; Share My Location</button><div id="gps-msg" class="msg"></div>' +
+      '<h2>2. IP address (approximate)</h2><button class="btn sec full" data-act="ip">Detect from my internet connection</button>' +
+      '<h2>3. Choose manually</h2>' +
+      '<label class="field"><span>Country</span><select id="m-cc"><option value="">Select country</option>' + Object.keys(COUNTRIES).sort((a, b) => COUNTRIES[a].localeCompare(COUNTRIES[b])).map(k => '<option value="' + k + '"' + (k === cc0 ? ' selected' : '') + '>' + esc(COUNTRIES[k]) + '</option>').join('') + '</select></label>' +
+      '<label class="field"><span>City</span><input id="m-city" list="m-cities" value="' + esc((S.loc && S.loc.source === 'manual' && S.loc.city) || '') + '" placeholder="e.g. Karachi"><datalist id="m-cities"></datalist></label>' +
+      '<div id="m-msg" class="msg"></div><div class="row"><button class="btn" data-act="manual">Update location</button><button class="btn sec" data-act="close">Close</button></div>');
+    fillCities();
+  }
+  function fillCities() { const s = $('#m-cc'), d = $('#m-cities'); if (s && d) d.innerHTML = (CITIES[s.value] || []).map(c => '<option value="' + esc(c[0]) + '">').join(''); }
+
+  /* ---------------- data ---------------- */
+  async function loadShops() {
+    try {
+      const r = await sb.from('shops').select('id,name,logo_url,country,country_code,city,lat,lng,is_open,hours_text').eq('published', true).order('name').limit(1000);
+      if (r.error) throw r.error; S.shops = r.data || [];
+      const c = await sb.rpc('shop_stock_counts'); S.counts = {}; (c.data || []).forEach(x => S.counts[x.shop_id] = +x.n);
+      S.shopsLoaded = true;
+    } catch (e) { S.shopsLoaded = true; S.shopsErr = errMsg(e); }
+    if (S.view === 'shops') render();
+  }
+  let pTimer;
+  function loadProductsSoon() { clearTimeout(pTimer); pTimer = setTimeout(loadProducts, 300); }
+  async function loadProducts() {
+    S.prodLoading = true; S.prodErr = ''; if (S.view === 'products') render();
+    try {
+      let qb = sb.from('shop_products').select('item_id,shop_id,name,category,description,image_url,price,qty,shops!inner(id,name,city,country,country_code,lat,lng,is_open,logo_url,published)')
+        .gt('qty', 0).eq('shops.published', true).limit(150);
+      const q = S.q.replace(/[%_,()*\\]/g, ' ').trim();
+      if (q) qb = qb.ilike('name', '%' + q + '%');
+      if (S.cat) qb = qb.eq('category', S.cat);
+      if (S.shopId) qb = qb.eq('shop_id', S.shopId);
+      const r = await qb; if (r.error) throw r.error;
+      S.products = r.data || [];
+      if (!S.cat && !q) S.cats = [...new Set(S.products.map(p => p.category))].sort();
+      else if (!S.cats.length) { const c = await sb.from('shop_products').select('category').gt('qty', 0).limit(1000); S.cats = [...new Set((c.data || []).map(p => p.category))].sort(); }
+    } catch (e) { S.prodErr = errMsg(e); S.products = []; }
+    S.prodLoading = false; if (S.view === 'products') render();
+  }
+  async function loadOrders() {
+    if (!S.user) return;
+    const r = await sb.from('orders').select('id,order_no,shop_id,shop_name,status,total,created_at,note,order_items(name,price,qty,line_total)').order('created_at', { ascending: false }).limit(100);
+    if (r.error) { S.ordErr = errMsg(r.error); S.orders = []; } else { S.ordErr = ''; S.orders = r.data || []; }
+    if (S.view === 'orders') render();
+  }
+
+  /* ---------------- auth ---------------- */
+  async function loadProfile() {
+    if (!S.user) return false;
+    const r = await sb.from('customers').select('*').eq('id', S.user.id).maybeSingle();
+    if (r.data) { S.profile = r.data; jset('kc_profile', r.data); return true; }
+    const pend = jget('kc_pending', null);
+    if (pend && pend.email === S.user.email) {
+      try { await registerRPC(pend); ls.removeItem('kc_pending'); const r2 = await sb.from('customers').select('*').eq('id', S.user.id).maybeSingle(); if (r2.data) { S.profile = r2.data; jset('kc_profile', r2.data); return true; } } catch (e) { toast(errMsg(e)); }
+    }
+    return false;
+  }
+  async function registerRPC(o) {
+    const r = await sb.rpc('register_customer', { p_name: o.name, p_phone: o.phone || null, p_country_code: o.cc, p_city: o.city || null });
+    if (r.error && String(r.error.message).indexOf('already_registered') < 0) throw r.error;
+  }
+  function openAuth(mode, afterMsg) {
+    mode = mode || 'in'; const cc0 = (S.loc && S.loc.cc) || 'PK';
+    sheet('<div class="seg"><button data-act="auth-in" class="' + (mode === 'in' ? 'on' : '') + '">Login</button><button data-act="auth-up" class="' + (mode === 'up' ? 'on' : '') + '">New registration</button></div>' +
+      (afterMsg ? '<p class="note">' + esc(afterMsg) + '</p>' : '') +
+      (mode === 'up' ? '<label class="field"><span>Full name</span><input id="a-name" autocomplete="name"></label><label class="field"><span>Phone (for order contact)</span><input id="a-phone" type="tel" autocomplete="tel" placeholder="03001234567"></label>' +
+        '<label class="field"><span>Country (decides your Customer ID)</span><select id="a-cc">' + Object.keys(COUNTRIES).sort((a, b) => COUNTRIES[a].localeCompare(COUNTRIES[b])).map(k => '<option value="' + k + '"' + (k === cc0 ? ' selected' : '') + '>' + esc(COUNTRIES[k]) + '</option>').join('') + '</select></label>' : '') +
+      '<label class="field"><span>Email</span><input id="a-email" type="email" autocomplete="email"></label>' +
+      '<label class="field"><span>Password' + (mode === 'up' ? ' (min 6 characters)' : '') + '</span><input id="a-pw" type="password" autocomplete="' + (mode === 'up' ? 'new-password' : 'current-password') + '"></label>' +
+      '<div id="a-msg" class="msg"></div><div class="row"><button class="btn" data-act="' + (mode === 'up' ? 'do-up' : 'do-in') + '">' + (mode === 'up' ? 'Create account' : 'Login') + '</button><button class="btn sec" data-act="close">Cancel</button></div>' +
+      (mode === 'in' ? '<p class="note"><a href="#" data-act="forgot">Forgot password?</a></p>' : ''));
+  }
+  const amsg = (t, ok) => { const m = $('#a-msg'); if (m) { m.textContent = t; m.className = 'msg' + (ok ? ' ok' : ''); } };
+  async function doLogin() {
+    const email = $('#a-email').value.trim(), pw = $('#a-pw').value;
+    if (!email || !pw) return amsg('Enter email and password.');
+    amsg('Logging in\u2026', true);
+    const r = await sb.auth.signInWithPassword({ email, password: pw });
+    if (r.error) return amsg(/invalid/i.test(r.error.message) ? 'Wrong email or password.' : /confirm/i.test(r.error.message) ? 'Please confirm your email first (check your inbox).' : r.error.message);
+    S.user = r.data.user; const ok = await loadProfile();
+    if (ok) { closeSheet(); toast('Welcome back, ' + S.profile.name); afterAuth(); } else openComplete();
+  }
+  async function doRegister() {
+    const name = $('#a-name').value.trim(), phone = $('#a-phone').value.trim(), cc = $('#a-cc').value, email = $('#a-email').value.trim(), pw = $('#a-pw').value;
+    if (!name) return amsg('Enter your name.'); if (!/^\S+@\S+\.\S+$/.test(email)) return amsg('Enter a valid email.'); if (pw.length < 6) return amsg('Password must be at least 6 characters.');
+    if (phone && !/^[+0-9][0-9 \-]{6,18}$/.test(phone)) return amsg('Enter a valid phone number.');
+    amsg('Creating account\u2026', true);
+    const r = await sb.auth.signUp({ email, password: pw, options: { data: { name } } });
+    if (r.error) return amsg(/already/i.test(r.error.message) ? 'This email is already registered. Please login.' : r.error.message);
+    if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) return amsg('This email is already registered. Please login.');
+    const city = (S.loc && S.loc.cc === cc && S.loc.city) || '';
+    if (!r.data.session) { jset('kc_pending', { name, phone, cc, city, email }); return amsg('Account created. Please confirm the email we sent you, then login to finish.', true); }
+    S.user = r.data.user;
+    try { await registerRPC({ name, phone, cc, city }); } catch (e) { return amsg(errMsg(e)); }
+    await loadProfile(); closeSheet(); toast('Registered! Your Customer ID: ' + (S.profile && S.profile.customer_code)); afterAuth();
+  }
+  function openComplete() {
+    const cc0 = (S.loc && S.loc.cc) || 'PK';
+    sheet('<h3>Complete your profile</h3><p class="note">One last step to get your Customer ID.</p><label class="field"><span>Full name</span><input id="c-name"></label><label class="field"><span>Phone</span><input id="c-phone" type="tel"></label>' +
+      '<label class="field"><span>Country</span><select id="c-cc">' + Object.keys(COUNTRIES).sort((a, b) => COUNTRIES[a].localeCompare(COUNTRIES[b])).map(k => '<option value="' + k + '"' + (k === cc0 ? ' selected' : '') + '>' + esc(COUNTRIES[k]) + '</option>').join('') + '</select></label><div id="a-msg" class="msg"></div><button class="btn full" data-act="do-complete">Save</button>');
+  }
+  async function doComplete() {
+    const name = $('#c-name').value.trim(), phone = $('#c-phone').value.trim(), cc = $('#c-cc').value; if (!name) return amsg('Enter your name.');
+    try { await registerRPC({ name, phone, cc, city: (S.loc && S.loc.city) || '' }); } catch (e) { return amsg(errMsg(e)); }
+    await loadProfile(); closeSheet(); toast('Your Customer ID: ' + (S.profile && S.profile.customer_code)); afterAuth();
+  }
+  function afterAuth() { S.orders = null; render(); if (S.view === 'orders') loadOrders(); if (S.pendingCheckout) { S.pendingCheckout = false; openCart(); } }
+  async function logout() { try { await sb.auth.signOut(); } catch (e) {} S.user = null; S.profile = null; S.orders = null; ls.removeItem('kc_profile'); ls.removeItem('kc_pending'); closeSheet(); setView('shops'); toast('Logged out'); }
+
+  /* ---------------- cart ---------------- */
+  const saveCart = () => { jset('kc_cart', S.cart); const n = S.cart.reduce((a, i) => a + 1, 0); const b = $('#cart-n'); b.textContent = n; b.hidden = !n; };
+  function addToCart(p, qty) {
+    const sh = p.shops || {}; if (sh.is_open === false) return toast(sh.name + ' is closed right now.');
+    const max = +p.qty; let it = S.cart.find(i => i.shop_id === p.shop_id && i.item_id === p.item_id);
+    if (it) { it.max = max; it.price = +p.price; if (it.qty + 1 > max) return toast('Only ' + num(max) + ' in stock.'); it.qty = Math.min(max, it.qty + (qty || 1)); }
+    else S.cart.push({ shop_id: p.shop_id, item_id: p.item_id, name: p.name, price: +p.price, qty: Math.min(max, qty || 1), max, shop_name: sh.name || '', cc: sh.country_code || '' });
+    saveCart(); toast('Added to cart');
+  }
+  async function refreshCart() {
+    if (!S.cart.length) return;
+    const ids = [...new Set(S.cart.map(i => i.shop_id))];
+    const r = await sb.from('shop_products').select('shop_id,item_id,name,price,qty').in('shop_id', ids).in('item_id', S.cart.map(i => i.item_id));
+    if (r.error) return; const m = new Map((r.data || []).map(x => [x.shop_id + '|' + x.item_id, x]));
+    S.cart.forEach(i => { const x = m.get(i.shop_id + '|' + i.item_id); if (!x) { i.max = 0; } else { i.max = +x.qty; i.price = +x.price; i.name = x.name; if (i.qty > i.max) i.qty = i.max; } });
+    saveCart();
+  }
+  async function openCart() {
+    sheet('<h3>Your cart</h3><p class="note">Checking latest prices and stock\u2026</p>', 'right'); await refreshCart(); paintCart();
+  }
+  function paintCart() {
+    if (!S.cart.length) return sheet('<h3>Your cart</h3><div class="empty">Your cart is empty.</div><button class="btn sec full" data-act="close">Continue shopping</button>', 'right');
+    const by = {}; S.cart.forEach((it, k) => { (by[it.shop_id] = by[it.shop_id] || []).push([it, k]); });
+    const curs = new Set(S.cart.map(i => i.cc)); let grand = 0, bad = false, h = '<h3>Your cart</h3><p class="note">Each shop gets its own separate order.</p>';
+    Object.keys(by).forEach(sid => {
+      const arr = by[sid], cc = arr[0][0].cc, sub = arr.reduce((a, x) => a + (x[0].max > 0 ? x[0].price * x[0].qty : 0), 0); grand += sub;
+      h += '<h2>' + esc(arr[0][0].shop_name || 'Shop') + '</h2>';
+      arr.forEach(([it, k]) => {
+        const out = it.max <= 0; if (out) bad = true;
+        h += '<div class="line"><div class="row sp"><b>' + esc(it.name) + '</b><button class="btn sec sm" data-act="rm" data-k="' + k + '" aria-label="Remove">&#128465;</button></div>' +
+          (out ? '<div class="msg">Out of stock - please remove.</div>' : '<div class="row sp"><span class="note">' + money(it.price, it.cc) + ' each &middot; ' + num(it.max) + ' in stock</span><div class="qty"><button data-act="dec" data-k="' + k + '" aria-label="Decrease">&minus;</button><span>' + num(it.qty) + '</span><button data-act="inc" data-k="' + k + '" aria-label="Increase">+</button></div></div><div class="row sp"><span class="note">Line total</span><b>' + money(it.price * it.qty, it.cc) + '</b></div>') + '</div>';
+      });
+      h += '<div class="row sp"><b>Shop total</b><b>' + money(sub, cc) + '</b></div>';
+    });
+    h += '<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">' + (curs.size <= 1 ? '<div class="row sp"><b>Grand total</b><b class="price">' + money(grand, S.cart[0].cc) + '</b></div>' : '<p class="note">Items are in different currencies, so totals are shown per shop.</p>') +
+      '<label class="field" style="margin-top:10px"><span>Note for shops (optional)</span><textarea id="c-note" rows="2" maxlength="500"></textarea></label>' +
+      '<p class="note">Your name and phone number are shared with the shop so it can contact you.</p><div id="co-msg" class="msg"></div>' +
+      '<div class="row"><button class="btn" data-act="checkout"' + (bad ? ' disabled' : '') + '>Place order' + (Object.keys(by).length > 1 ? 's' : '') + '</button><button class="btn sec" data-act="close">Close</button></div>';
+    sheet(h, 'right');
+  }
+  async function checkout() {
+    const msg = $('#co-msg'); const note = ($('#c-note') || {}).value || '';
+    if (!S.user || !S.profile) { S.pendingCheckout = true; return openAuth('in', 'Please login or register to place your order.'); }
+    msg.textContent = 'Placing order\u2026'; msg.className = 'msg ok';
+    await refreshCart(); if (S.cart.some(i => i.max <= 0 || i.qty > i.max)) { msg.textContent = 'Some items changed. Please review your cart.'; msg.className = 'msg'; return paintCart(); }
+    const r = await sb.rpc('place_order', { p_items: S.cart.map(i => ({ shop_id: i.shop_id, item_id: i.item_id, qty: i.qty })), p_note: note || null });
+    if (r.error) { msg.textContent = errMsg(r.error); msg.className = 'msg'; await refreshCart(); return; }
+    S.cart = []; saveCart(); closeSheet(); toast((r.data || []).length > 1 ? (r.data.length + ' orders placed (one per shop)') : 'Order placed!');
+    S.orders = null; loadShops(); setView('orders');
+  }
+
+  /* ---------------- views ---------------- */
+  function setView(v, shopId) {
+    S.view = v; S.shopId = shopId || null; if (v !== 'products') { S.cat = ''; }
+    document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+    if (v === 'products') loadProducts(); else if (v === 'orders') { if (S.user) loadOrders(); } else if (v === 'shops' && !S.shopsLoaded) loadShops();
+    render(); window.scrollTo(0, 0);
+  }
+  function render() {
+    const a = $('#app'); saveCart(); paintLoc();
+    a.innerHTML = S.view === 'shops' ? vShops() : S.view === 'products' ? vProducts() : S.view === 'orders' ? vOrders() : vProfile();
+  }
+
+  function vShops() {
+    const q = S.q.trim().toLowerCase();
+    const countries = [...new Map(S.shops.filter(s => s.country_code).map(s => [s.country_code, s.country || COUNTRIES[s.country_code] || s.country_code])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+    const list = S.shops.filter(s => (!S.countryF || s.country_code === S.countryF) && (!q || [s.name, s.city, s.country].some(x => String(x || '').toLowerCase().includes(q))));
+    const { located, missing } = sortShops(list, S.loc, S.sort);
+    const haveLoc = S.loc && validCoord(S.loc.lat, S.loc.lng);
+    const bar = '<div class="bar"><select id="sort" aria-label="Sort shops"><option value="near"' + (S.sort === 'near' ? ' selected' : '') + '>Nearest First</option><option value="far"' + (S.sort === 'far' ? ' selected' : '') + '>Farthest First</option><option value="az"' + (S.sort === 'az' ? ' selected' : '') + '>Shop Name A\u2013Z</option></select>' +
+      '<select id="cf" aria-label="Country"><option value="">All countries</option>' + countries.map(c => '<option value="' + c[0] + '"' + (S.countryF === c[0] ? ' selected' : '') + '>' + esc(c[1]) + '</option>').join('') + '</select>' +
+      '<button class="btn" data-act="gps">&#128205; Share My Location</button></div>';
+    let h = bar;
+    if (!haveLoc) h += '<p class="note">Your location has no coordinates yet, so distances are hidden. Tap the location button to set it.</p>';
+    if (!S.shopsLoaded) return h + '<div class="empty">Loading shops\u2026</div>';
+    if (S.shopsErr && !S.shops.length) return h + '<div class="empty">' + esc(S.shopsErr) + '</div>';
+    if (!list.length) return h + '<div class="empty">No shops found.</div>';
+    const card = s => '<div class="card shop"><div class="shop-h"><div class="av">' + (safeImg(s.logo_url) ? '<img alt="" src="' + esc(safeImg(s.logo_url)) + '">' : esc((s.name || '?').charAt(0).toUpperCase())) + '</div><div><b>' + esc(s.name) + '</b><span class="note">' + esc([s.city, s.country || COUNTRIES[s.country_code]].filter(Boolean).join(', ') || 'Location not set') + '</span></div></div>' +
+      '<div class="meta"><span class="pill ' + (s.is_open ? 'open' : 'closed') + '">' + (s.is_open ? 'Open' : 'Closed') + '</span>' + (s.distance != null ? '<span class="pill">&#128205; ' + fmtDist(s.distance) + '</span>' : '') + '<span class="pill">' + (S.counts[s.id] || 0) + ' products available</span></div>' +
+      (s.hours_text ? '<div class="note">' + esc(s.hours_text) + '</div>' : '') + '<button class="btn" data-act="viewshop" data-id="' + esc(s.id) + '">View Shop</button></div>';
+    if (located.length) h += '<h2>' + (S.sort === 'az' ? 'Shops A\u2013Z' : S.sort === 'far' ? 'Farthest shops first' : haveLoc ? 'Shops near you' : 'Shops') + '</h2><div class="grid">' + located.map(card).join('') + '</div>';
+    if (missing.length) h += '<h2>Shops without a map location</h2><p class="note">These shops have not set their coordinates, so distance is unknown.</p><div class="grid">' + missing.map(card).join('') + '</div>';
+    return h;
+  }
+
+  function prodList() {
+    const loc = S.loc;
+    const l = S.products.map(p => { const s = p.shops || {}; return Object.assign({}, p, { distance: (loc && validCoord(loc.lat, loc.lng) && validCoord(s.lat, s.lng)) ? window.KP.haversine(+loc.lat, +loc.lng, +s.lat, +s.lng) : null }); });
+    const by = S.psort;
+    l.sort((a, b) => by === 'pl' ? a.price - b.price : by === 'ph' ? b.price - a.price : by === 'az' ? a.name.localeCompare(b.name) : ((a.distance == null ? 1e12 : a.distance) - (b.distance == null ? 1e12 : b.distance)) || a.name.localeCompare(b.name));
+    return l;
+  }
+  function vProducts() {
+    const shop = S.shopId && S.shops.find(s => s.id === S.shopId);
+    let h = '';
+    if (S.shopId) h += '<button class="back" data-act="allprod">&larr; All shops</button><div class="card" style="margin-bottom:12px"><div class="shop-h"><div class="av">' + (shop && safeImg(shop.logo_url) ? '<img alt="" src="' + esc(safeImg(shop.logo_url)) + '">' : esc(((shop && shop.name) || '?').charAt(0).toUpperCase())) + '</div><div><b>' + esc((shop && shop.name) || 'Shop') + '</b><span class="note">' + esc(shop ? [shop.city, shop.country].filter(Boolean).join(', ') : '') + '</span></div><span class="pill ' + (shop && shop.is_open ? 'open' : 'closed') + '" style="margin-left:auto">' + (shop && shop.is_open ? 'Open' : 'Closed') + '</span></div></div>';
+    h += '<div class="bar"><select id="cat" aria-label="Category"><option value="">All categories</option>' + S.cats.map(c => '<option' + (S.cat === c ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select>' +
+      '<select id="psort" aria-label="Sort products"><option value="near"' + (S.psort === 'near' ? ' selected' : '') + '>Nearest shop</option><option value="pl"' + (S.psort === 'pl' ? ' selected' : '') + '>Price: low to high</option><option value="ph"' + (S.psort === 'ph' ? ' selected' : '') + '>Price: high to low</option><option value="az"' + (S.psort === 'az' ? ' selected' : '') + '>Name A\u2013Z</option></select></div>';
+    if (S.prodLoading) return h + '<div class="empty">Searching\u2026</div>';
+    if (S.prodErr) return h + '<div class="empty">' + esc(S.prodErr) + '</div>';
+    const l = prodList(); if (!l.length) return h + '<div class="empty">No products found. Only in-stock items from open stores are listed.</div>';
+    return h + '<div class="grid">' + l.map((p, i) => { const s = p.shops || {}; const img = safeImg(p.image_url);
+      return '<div class="card prod"><div data-act="pd" data-i="' + i + '" style="cursor:pointer">' + (img ? '<img class="pi" loading="lazy" alt="" src="' + esc(img) + '">' : '<div class="pi-ph" aria-hidden="true">&#128230;</div>') + '</div>' +
+        '<div class="row sp" style="margin-top:8px"><b>' + esc(p.name) + '</b><span class="pill">' + esc(p.category) + '</span></div><div class="price">' + money(p.price, s.country_code) + '</div>' +
+        '<div class="note">' + num(p.qty) + ' in stock &middot; ' + esc(s.name || '') + (p.distance != null ? ' &middot; ' + fmtDist(p.distance) : '') + '</div>' +
+        '<div class="row" style="margin-top:8px"><button class="btn sec sm" data-act="pd" data-i="' + i + '">Details</button><button class="btn sm" data-act="add" data-i="' + i + '"' + (s.is_open === false ? ' disabled' : '') + '>' + (s.is_open === false ? 'Shop closed' : 'Add to cart') + '</button></div></div>'; }).join('') + '</div>';
+  }
+  function productSheet(i) {
+    const p = prodList()[i]; if (!p) return; const s = p.shops || {}; const img = safeImg(p.image_url);
+    sheet((img ? '<img class="pi" style="width:100%;border-radius:12px;max-height:260px;object-fit:cover" alt="" src="' + esc(img) + '">' : '') + '<h3 style="margin-top:10px">' + esc(p.name) + '</h3><div class="price">' + money(p.price, s.country_code) + '</div>' +
+      '<div class="meta" style="margin:8px 0"><span class="pill">' + esc(p.category) + '</span><span class="pill">' + num(p.qty) + ' in stock</span></div>' + (p.description ? '<p>' + esc(p.description) + '</p>' : '<p class="note">No description added by the shop.</p>') +
+      '<div class="card" style="margin:8px 0"><b>' + esc(s.name || '') + '</b><div class="note">' + esc([s.city, s.country].filter(Boolean).join(', ')) + (p.distance != null ? ' &middot; ' + fmtDist(p.distance) + ' away' : '') + '</div><span class="pill ' + (s.is_open ? 'open' : 'closed') + '">' + (s.is_open ? 'Open' : 'Closed') + '</span></div>' +
+      '<div class="row"><button class="btn" data-act="add" data-i="' + i + '"' + (s.is_open === false ? ' disabled' : '') + '>Add to cart</button><button class="btn sec" data-act="close">Close</button></div>');
+  }
+
+  function vOrders() {
+    if (!S.user) return '<div class="empty"><p>Login to see your orders.</p><button class="btn" data-act="auth-in">Login / Register</button></div>';
+    if (S.orders == null) return '<div class="empty">Loading orders\u2026</div>';
+    if (S.ordErr) return '<div class="empty">' + esc(S.ordErr) + '</div>';
+    if (!S.orders.length) return '<div class="empty">You have no orders yet.</div>';
+    return '<div class="bar"><h2 style="margin:0" class="grow">My Orders</h2><button class="btn sec sm" data-act="refresh-orders">Refresh</button></div><div class="grid">' + S.orders.map(o => {
+      const cc = (S.shops.find(s => s.id === o.shop_id) || {}).country_code;
+      return '<div class="card"><div class="row sp"><b>Order #' + esc(o.order_no) + '</b><span class="pill ' + esc(o.status) + '">' + esc(o.status.charAt(0).toUpperCase() + o.status.slice(1)) + '</span></div><div class="note">' + esc(o.shop_name || '') + ' &middot; ' + esc(dt(o.created_at)) + '</div>' +
+        '<table>' + (o.order_items || []).map(i => '<tr><td>' + esc(i.name) + '</td><td>' + num(i.qty) + ' &times; ' + money(i.price, cc) + '</td><td style="text-align:right">' + money(i.line_total, cc) + '</td></tr>').join('') + '</table>' +
+        '<div class="row sp" style="margin-top:8px"><b>Total</b><b class="price">' + money(o.total, cc) + '</b></div>' + (o.status === 'pending' ? '<button class="btn bad sm" style="margin-top:8px" data-act="cancel-order" data-id="' + esc(o.id) + '">Cancel order</button>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+
+  function vProfile() {
+    let h = '<div class="card" style="max-width:520px">';
+    if (!S.user || !S.profile) h += '<h3>Customer profile</h3><p class="note">Login or register to get your Customer ID and place orders.</p><button class="btn" data-act="auth-in">Login / Register</button>';
+    else { const p = S.profile; h += '<h3>Customer profile</h3><p>Customer ID: <span class="code">' + esc(p.customer_code) + '</span></p><p class="note">' + esc(p.email || (S.user && S.user.email) || '') + ' &middot; ' + esc(COUNTRIES[p.country_code] || p.country_code) + '</p>' +
+      '<label class="field"><span>Name</span><input id="p-name" value="' + esc(p.name) + '"></label><label class="field"><span>Phone</span><input id="p-phone" type="tel" value="' + esc(p.phone || '') + '"></label><label class="field"><span>City</span><input id="p-city" value="' + esc(p.city || '') + '"></label><div id="p-msg" class="msg"></div>' +
+      '<div class="row"><button class="btn" data-act="save-profile">Save</button><button class="btn sec" data-act="logout">Logout</button></div>'; }
+    h += '</div><div class="card" style="max-width:520px;margin-top:12px"><h3>Location</h3><p>' + esc(locLabel()) + (S.loc && S.loc.source ? ' <span class="pill">' + ({ ip: 'IP based', gps: 'GPS', manual: 'Manual' }[S.loc.source]) + '</span>' : '') + '</p><button class="btn sec" data-act="loc">Change location</button></div>';
+    return h;
+  }
+
+  /* ---------------- events ---------------- */
+  document.addEventListener('click', async e => {
+    if (e.target.id === 'overlay') return closeSheet();
+    const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, k = +b.dataset.k, i = +b.dataset.i;
+    if (a === 'forgot') e.preventDefault();
+    try {
+      if (a === 'close') closeSheet();
+      else if (a === 'loc') openLoc();
+      else if (a === 'gps') { if (!$('#gps-msg')) openLoc(); shareGPS(); }
+      else if (a === 'ip') { $('#gps-msg').textContent = 'Detecting\u2026'; const ok = await detectIP(true); if (ok) closeSheet(); }
+      else if (a === 'manual') applyManual();
+      else if (a === 'viewshop') { S.q = ''; $('#q').value = ''; setView('products', b.dataset.id); }
+      else if (a === 'allprod') setView('products');
+      else if (a === 'pd') productSheet(i);
+      else if (a === 'add') { addToCart(prodList()[i]); }
+      else if (a === 'rm') { S.cart.splice(k, 1); saveCart(); paintCart(); }
+      else if (a === 'inc') { const it = S.cart[k]; if (it.qty + 1 > it.max) toast('Only ' + num(it.max) + ' in stock.'); else { it.qty += 1; saveCart(); paintCart(); } }
+      else if (a === 'dec') { const it = S.cart[k]; if (it.qty <= 1) S.cart.splice(k, 1); else it.qty -= 1; saveCart(); paintCart(); }
+      else if (a === 'checkout') checkout();
+      else if (a === 'auth-in') openAuth('in'); else if (a === 'auth-up') openAuth('up');
+      else if (a === 'do-in') doLogin(); else if (a === 'do-up') doRegister(); else if (a === 'do-complete') doComplete();
+      else if (a === 'forgot') { const em = ($('#a-email') || {}).value; if (!em) return amsg('Enter your email first.'); const r = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.href.split('?')[0] }); amsg(r.error ? r.error.message : 'Password reset email sent.', !r.error); }
+      else if (a === 'logout') logout();
+      else if (a === 'refresh-orders') { S.orders = null; render(); loadOrders(); }
+      else if (a === 'cancel-order') { if (!confirm('Cancel this order?')) return; const r = await sb.rpc('cancel_my_order', { p_order: b.dataset.id }); if (r.error) toast(errMsg(r.error)); else { toast('Order cancelled'); loadOrders(); loadShops(); } }
+      else if (a === 'save-profile') {
+        const name = $('#p-name').value.trim(), phone = $('#p-phone').value.trim().replace(/[^0-9+]/g, '') || null, city = $('#p-city').value.trim() || null, m = $('#p-msg');
+        if (!name) { m.textContent = 'Name is required.'; return; }
+        const r = await sb.from('customers').update({ name, phone, city }).eq('id', S.user.id).select().maybeSingle();
+        if (r.error) { m.textContent = /duplicate|unique/i.test(r.error.message) ? ERR.phone_in_use : errMsg(r.error); return; }
+        S.profile = r.data || S.profile; jset('kc_profile', S.profile); toast('Profile saved'); render();
+      }
+    } catch (err) { toast(errMsg(err)); }
+  });
+  document.addEventListener('change', e => {
+    const id = e.target.id;
+    if (id === 'sort') { S.sort = e.target.value; ls.setItem('kc_sort', S.sort); render(); }
+    else if (id === 'cf') { S.countryF = e.target.value; render(); }
+    else if (id === 'cat') { S.cat = e.target.value; loadProducts(); }
+    else if (id === 'psort') { S.psort = e.target.value; render(); }
+    else if (id === 'm-cc') fillCities();
+  });
+  $('#q').addEventListener('input', e => {
+    S.q = e.target.value;
+    if (S.view === 'shops') render();
+    else { if (S.view !== 'products') setView('products', null); else loadProductsSoon(); }
+  });
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+  $('#loc-btn').onclick = openLoc;
+  $('#cart-btn').onclick = openCart;
+  $('#acct-btn').onclick = () => setView('profile');
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+  setInterval(() => { if (S.view === 'orders' && S.user && !document.hidden) loadOrders(); }, 30000);
+
+  /* ---------------- start ---------------- */
+  (async function start() {
+    saveCart(); paintLoc(); render(); loadShops();
+    if (!S.loc) detectIP(false);            // approximate location from IP on first open; saved choices are kept
+    try {
+      const { data } = await sb.auth.getSession();           // restores the saved login
+      if (data && data.session) { S.user = data.session.user; await loadProfile(); render(); }
+      else { S.profile = null; ls.removeItem('kc_profile'); }
+    } catch (e) { /* offline: cached profile is still shown */ }
+    sb.auth.onAuthStateChange((ev, session) => { if (ev === 'SIGNED_OUT') { S.user = null; S.profile = null; render(); } });
+  })();
+})();
+
+</script>
+</body></html>

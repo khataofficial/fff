@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2F8FCB">
+<title>My Khata - Online Store (Shop Owner)</title>
+<style>
+:root{--bg:#F4F5F7;--card:#fff;--ink:#111;--soft:#5F6670;--line:rgba(17,17,17,.13);--acc:#2F8FCB;--acc2:#4DA3DB;--ok:#1e9e5a;--bad:#d64545;--warn:#c98a00}
+@media(prefers-color-scheme:dark){:root{--bg:#111418;--card:#1b1f25;--ink:#eef0f3;--soft:#9aa3ad;--line:rgba(255,255,255,.14)}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}[hidden]{display:none!important}
+.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top-in{max-width:1100px;margin:0 auto;display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink)}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800}
+.searchbar{flex:1 1 220px;order:5;min-width:0}.searchbar input{width:100%;padding:10px 14px;border-radius:99px;border:1px solid var(--line);background:var(--bg)}
+.loc-chip{margin-left:auto;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:8px 12px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ic{position:relative;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:18px}
+.ic i{position:absolute;top:-5px;right:-5px;background:var(--bad);color:#fff;border-radius:99px;font:700 11px/1 system-ui;padding:3px 6px;font-style:normal}
+.tabs{max-width:1100px;margin:0 auto;display:flex;gap:4px;padding:0 12px 8px;overflow-x:auto}
+.tabs button{border:0;background:transparent;padding:8px 14px;border-radius:99px;color:var(--soft);font-weight:600;white-space:nowrap}
+.tabs button.on{background:var(--acc);color:#fff}
+@media(min-width:800px){.searchbar{order:0;flex:1 1 auto;margin:0 8px}.loc-chip{margin-left:0}}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 12px 80px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.bar select,.bar input{padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+.bar .grow{flex:1 1 160px}
+h2{margin:18px 0 8px;font-size:18px}h3{margin:0 0 6px}
+.note{color:var(--soft);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.shop{display:flex;flex-direction:column;gap:8px}
+.shop-h{display:flex;gap:10px;align-items:center}
+.av{width:52px;height:52px;border-radius:14px;background:var(--acc2);color:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;overflow:hidden;flex:none}
+.av img{width:100%;height:100%;object-fit:cover}
+.shop-h b{display:block;overflow-wrap:anywhere}
+.meta{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;background:rgba(47,143,203,.14);color:var(--acc)}
+.pill.open,.pill.completed{background:rgba(30,158,90,.14);color:var(--ok)}
+.pill.closed,.pill.cancelled{background:rgba(214,69,69,.14);color:var(--bad)}
+.pill.pending{background:rgba(201,138,0,.15);color:var(--warn)}
+.pill.processing{background:rgba(120,80,200,.14);color:#7a50c8}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:10px;padding:10px 14px;font-weight:700}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.bad{background:var(--bad)}.btn.sm{padding:6px 10px;font-size:13px}.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.full{width:100%}
+.prod img.pi,.pi-ph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:34px}
+.price{font-weight:800;font-size:17px}
+.empty{text-align:center;color:var(--soft);padding:34px 10px}
+#overlay{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){#overlay{align-items:center}}
+.sheet{background:var(--card);width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{border-radius:20px}}
+.sheet.right{max-width:440px}
+.field{display:block;margin-bottom:10px}.field span{display:block;font-size:12px;font-weight:700;color:var(--soft);margin-bottom:4px}
+.field input,.field select,.field textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row.sp{justify-content:space-between}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.qty button{border:0;background:var(--bg);width:34px;height:34px;font-size:18px}.qty span{min-width:34px;text-align:center;font-weight:700}
+.line{padding:10px 0;border-bottom:1px solid var(--line)}.line:last-child{border:0}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg button{flex:1;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px;font-weight:700}.seg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.msg{font-size:13px;margin:6px 0;color:var(--bad)}.msg.ok{color:var(--ok)}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);background:#111;color:#fff;padding:10px 16px;border-radius:99px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.code{font:700 15px ui-monospace,Menlo,monospace;background:var(--bg);border:1px dashed var(--line);padding:3px 8px;border-radius:8px}
+.back{border:0;background:none;color:var(--acc);font-weight:700;padding:0;margin-bottom:8px}
+table{width:100%;border-collapse:collapse}td,th{padding:6px 4px;text-align:left;border-bottom:1px solid var(--line);font-size:13px}
+</style>
+</head><body>
+<header class="top"><div class="top-in"><a class="brand" href="index.html"><span class="logo">K</span><b>My Khata</b></a><b style="margin-left:8px">Online Store</b><a class="btn sec sm" style="margin-left:auto;text-decoration:none" href="index.html">&larr; Back to Khata</a></div>
+<nav class="tabs" id="tabs"><button data-v="shop" class="on">Store profile</button><button data-v="items">Products</button><button data-v="orders">Orders</button></nav></header>
+<main id="app" class="wrap"></main>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+// Shared by customer.html and store.html. No secrets here.
+(function (root) {
+  'use strict';
+
+  const COUNTRIES = {
+    PK: 'Pakistan', IN: 'India', BD: 'Bangladesh', AF: 'Afghanistan', LK: 'Sri Lanka', NP: 'Nepal',
+    AE: 'United Arab Emirates', SA: 'Saudi Arabia', QA: 'Qatar', KW: 'Kuwait', OM: 'Oman', BH: 'Bahrain',
+    IR: 'Iran', IQ: 'Iraq', JO: 'Jordan', TR: 'Turkey', EG: 'Egypt', GB: 'United Kingdom', US: 'United States',
+    CA: 'Canada', AU: 'Australia', DE: 'Germany', FR: 'France', IT: 'Italy', ES: 'Spain', NL: 'Netherlands',
+    MY: 'Malaysia', SG: 'Singapore', ID: 'Indonesia', CN: 'China', JP: 'Japan', KR: 'South Korea',
+    RU: 'Russia', ZA: 'South Africa', NG: 'Nigeria', KE: 'Kenya', MA: 'Morocco', BR: 'Brazil', MX: 'Mexico'
+  };
+
+  // name, latitude, longitude (approximate city centres). Other cities are looked up by geocoding.
+  const CITIES = {
+    PK: [['Karachi', 24.8607, 67.0011], ['Lahore', 31.5204, 74.3587], ['Islamabad', 33.6844, 73.0479], ['Rawalpindi', 33.5651, 73.0169],
+         ['Faisalabad', 31.4504, 73.135], ['Multan', 30.1575, 71.5249], ['Peshawar', 34.0151, 71.5249], ['Quetta', 30.1798, 66.975],
+         ['Hyderabad', 25.396, 68.3578], ['Sialkot', 32.4945, 74.5229], ['Gujranwala', 32.1877, 74.1945], ['Sukkur', 27.7052, 68.8574],
+         ['Bahawalpur', 29.3956, 71.6836]],
+    IN: [['Delhi', 28.6139, 77.209], ['Mumbai', 19.076, 72.8777], ['Bengaluru', 12.9716, 77.5946], ['Hyderabad', 17.385, 78.4867],
+         ['Kolkata', 22.5726, 88.3639], ['Chennai', 13.0827, 80.2707], ['Ahmedabad', 23.0225, 72.5714]],
+    AE: [['Dubai', 25.2048, 55.2708], ['Abu Dhabi', 24.4539, 54.3773], ['Sharjah', 25.3463, 55.4209]],
+    SA: [['Riyadh', 24.7136, 46.6753], ['Jeddah', 21.4858, 39.1925], ['Makkah', 21.3891, 39.8579], ['Madinah', 24.5247, 39.5692], ['Dammam', 26.4207, 50.0888]],
+    GB: [['London', 51.5074, -0.1278], ['Manchester', 53.4808, -2.2426], ['Birmingham', 52.4862, -1.8904], ['Glasgow', 55.8642, -4.2518]],
+    US: [['New York', 40.7128, -74.006], ['Los Angeles', 34.0522, -118.2437], ['Chicago', 41.8781, -87.6298], ['Houston', 29.7604, -95.3698], ['Dallas', 32.7767, -96.797]],
+    BD: [['Dhaka', 23.8103, 90.4125], ['Chittagong', 22.3569, 91.7832]],
+    AF: [['Kabul', 34.5553, 69.2075], ['Kandahar', 31.6289, 65.7372]],
+    CA: [['Toronto', 43.6532, -79.3832], ['Vancouver', 49.2827, -123.1207]],
+    AU: [['Sydney', -33.8688, 151.2093], ['Melbourne', -37.8136, 144.9631]],
+    QA: [['Doha', 25.2854, 51.531]], KW: [['Kuwait City', 29.3759, 47.9774]], OM: [['Muscat', 23.5859, 58.4059]],
+    TR: [['Istanbul', 41.0082, 28.9784]], EG: [['Cairo', 30.0444, 31.2357]], MY: [['Kuala Lumpur', 3.139, 101.6869]],
+    ID: [['Jakarta', -6.2088, 106.8456]]
+  };
+
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // only https images or small data: images are ever put in <img src>
+  const safeImg = u => (typeof u === 'string' && (/^https:\/\//i.test(u) || /^data:image\/(png|jpe?g|webp|gif);base64,/i.test(u))) ? u : '';
+  const validCoord = (lat, lng) => lat != null && lng != null && lat !== '' && lng !== '' &&
+    isFinite(+lat) && isFinite(+lng) && Math.abs(+lat) <= 90 && Math.abs(+lng) <= 180 && !(+lat === 0 && +lng === 0);
+
+  // Haversine great-circle distance in km
+  function haversine(lat1, lon1, lat2, lon2) {
+    const R = 6371.0088, rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+    const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+  }
+  const fmtDist = km => km == null ? '' : km < 1 ? Math.round(km * 1000) + ' m' : km < 100 ? km.toFixed(1) + ' km' : Math.round(km).toLocaleString('en-US') + ' km';
+
+  /**
+   * Adds .distance (km or null) to each shop and returns { located:[...], missing:[...] }.
+   * Missing = shop (or customer) has no valid coordinates. Shops without coordinates are always a separate list.
+   * mode: 'near' | 'far' | 'az'
+   */
+  function sortShops(shops, loc, mode) {
+    const have = loc && validCoord(loc.lat, loc.lng);
+    const withD = shops.map(s => Object.assign({}, s, {
+      distance: (have && validCoord(s.lat, s.lng)) ? haversine(+loc.lat, +loc.lng, +s.lat, +s.lng) : null
+    }));
+    const hasC = s => validCoord(s.lat, s.lng);
+    const byName = (a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: 'base' });
+    const located = withD.filter(hasC), missing = withD.filter(s => !hasC(s)).sort(byName);
+    if (mode === 'az') located.sort(byName);
+    else if (mode === 'far') located.sort((a, b) => (b.distance == null ? -1 : b.distance) - (a.distance == null ? -1 : a.distance) || byName(a, b));
+    else located.sort((a, b) => (a.distance == null ? 1e12 : a.distance) - (b.distance == null ? 1e12 : b.distance) || byName(a, b));
+    return { located, missing };
+  }
+
+  const tmo = (p, ms) => Promise.race([p, new Promise((_, j) => setTimeout(() => j(new Error('timeout')), ms))]);
+  async function getJSON(u, ms) { const r = await tmo(fetch(u), ms || 6000); if (!r.ok) throw new Error('http ' + r.status); return r.json(); }
+
+  // Approximate location from IP. The IP address itself is never stored or used as an ID.
+  async function ipLocate() {
+    const norm = (c, cc, city, la, lo) => ({ country: c || '', cc: String(cc || '').toUpperCase(), city: city || '',
+      lat: validCoord(la, lo) ? +la : null, lng: validCoord(la, lo) ? +lo : null });
+    try { const j = await getJSON('https://ipwho.is/'); if (j && j.success !== false && (j.country_code || j.country)) return norm(j.country, j.country_code, j.city, j.latitude, j.longitude); } catch (e) {}
+    try { const j = await getJSON('https://get.geojs.io/v1/ip/geo.json'); if (j && (j.country_code || j.country)) return norm(j.country, j.country_code, j.city, j.latitude, j.longitude); } catch (e) {}
+    return null;
+  }
+
+  // City -> coordinates: built-in list first, then Open-Meteo geocoding (free, no key)
+  async function cityCoords(cc, city) {
+    const q = String(city || '').trim().toLowerCase(); if (!q) return null;
+    const hit = (CITIES[cc] || []).find(c => c[0].toLowerCase() === q);
+    if (hit) return { lat: hit[1], lng: hit[2], name: hit[0] };
+    try {
+      const j = await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=5&language=en&format=json&name=' + encodeURIComponent(city.trim()), 7000);
+      const r = (j.results || []).find(x => !cc || String(x.country_code).toUpperCase() === cc) || null;
+      if (r && validCoord(r.latitude, r.longitude)) return { lat: r.latitude, lng: r.longitude, name: r.name };
+    } catch (e) {}
+    return null;
+  }
+
+  const api = { COUNTRIES, CITIES, esc, safeImg, validCoord, haversine, fmtDist, sortShops, ipLocate, cityCoords, tmo };
+  root.KP = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+// My Khata - Shop Owner "Online Store" page. Reuses the owner's existing login; does not modify the Khata app.
+(function () {
+  'use strict';
+  const { COUNTRIES, CITIES, esc, safeImg, validCoord, cityCoords } = window.KP;
+  const C = window.KHATA_CFG, $ = s => document.querySelector(s);
+  const sb = window.supabase.createClient(C.URL, C.KEY, { auth: { storageKey: 'sb-khata', persistSession: true, autoRefreshToken: true } }); // same session key as the Khata app
+  const S = { user: null, shop: null, items: [], orders: null, view: 'shop', khataName: '' };
+  const NEXT = { pending: ['accepted', 'cancelled'], accepted: ['processing', 'completed', 'cancelled'], processing: ['completed', 'cancelled'] };
+  let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 3200); };
+  const num = n => String(+(+n).toFixed(3));
+  const dt = s => new Date(s).toLocaleString('en-GB', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  function resize(file, max, cb) {
+    const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); cb(c.toDataURL('image/jpeg', 0.72)); }; im.onerror = () => toast('Could not read this image'); im.src = r.result; }; r.readAsDataURL(file);
+  }
+
+  async function loadShop() { const r = await sb.from('shops').select('*').eq('id', S.user.id).maybeSingle(); S.shop = r.data || null; }
+  async function khataInventory() {
+    const r = await sb.from('khata_data').select('data').eq('user_id', S.user.id).maybeSingle();
+    const d = (r.data && r.data.data) || {}; S.khataName = (d.shop && d.shop.shopName) || '';
+    return (d.inventory || []).map(i => ({ id: String(i.id), name: i.name, price: i.sellRate, qty: i.qty }));
+  }
+  async function syncNow(quiet) {
+    if (!S.shop) return toast('Save your store profile first.');
+    const inv = await khataInventory(), r = await sb.rpc('sync_shop_products', { p_items: inv });
+    if (r.error) return toast(r.error.message);
+    if (!quiet) toast('Synced ' + r.data + ' products from your Khata'); await loadItems(); if (S.view === 'items') render();
+  }
+  async function loadItems() { const r = await sb.from('shop_products').select('*').eq('shop_id', S.user.id).order('name'); S.items = r.data || []; }
+  async function loadOrders() {
+    const r = await sb.from('orders').select('id,order_no,customer_name,customer_phone,note,status,total,created_at,order_items(name,price,qty,line_total)').eq('shop_id', S.user.id).order('created_at', { ascending: false }).limit(100);
+    S.orders = r.data || []; if (S.view === 'orders') render();
+  }
+
+  function render() {
+    const a = $('#app'); document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === S.view));
+    if (!S.user) return a.innerHTML = loginHTML();
+    a.innerHTML = S.view === 'shop' ? shopHTML() : S.view === 'items' ? itemsHTML() : ordersHTML();
+    fillCities();
+  }
+  const loginHTML = () => '<div class="card" style="max-width:420px;margin:30px auto"><h3>Shop Owner login</h3><p class="note">Use the same account you use in My Khata.</p><label class="field"><span>Email</span><input id="l-e" type="email"></label><label class="field"><span>Password</span><input id="l-p" type="password"></label><div id="l-m" class="msg"></div><button class="btn full" data-act="login">Login</button></div>';
+
+  function shopHTML() {
+    const s = S.shop || { name: S.khataName || '', is_open: true, published: false, country_code: '' }; const img = safeImg(s.logo_url);
+    return '<div class="card" style="max-width:640px"><h3>Store profile</h3><p class="note">Products you add in My Khata (with a selling price) appear in the customer store automatically. When stock reaches zero they disappear by themselves.</p>' +
+      '<div class="row"><div class="av" id="logo-av">' + (img ? '<img alt="" src="' + esc(img) + '">' : esc((s.name || 'S').charAt(0).toUpperCase())) + '</div><label class="btn sec sm">Upload logo<input id="logo-f" type="file" accept="image/*" hidden></label></div>' +
+      '<label class="field"><span>Shop name</span><input id="s-name" maxlength="120" value="' + esc(s.name) + '"></label>' +
+      '<div class="row"><label class="field" style="flex:1 1 180px"><span>Country</span><select id="s-cc"><option value="">Select</option>' + Object.keys(COUNTRIES).sort((a, b) => COUNTRIES[a].localeCompare(COUNTRIES[b])).map(k => '<option value="' + k + '"' + (k === s.country_code ? ' selected' : '') + '>' + esc(COUNTRIES[k]) + '</option>').join('') + '</select></label>' +
+      '<label class="field" style="flex:1 1 180px"><span>City</span><input id="s-city" list="s-cities" value="' + esc(s.city || '') + '"><datalist id="s-cities"></datalist></label></div>' +
+      '<div class="row"><label class="field" style="flex:1 1 140px"><span>Latitude</span><input id="s-lat" inputmode="decimal" value="' + (s.lat == null ? '' : s.lat) + '"></label><label class="field" style="flex:1 1 140px"><span>Longitude</span><input id="s-lng" inputmode="decimal" value="' + (s.lng == null ? '' : s.lng) + '"></label></div>' +
+      '<div class="row"><button class="btn sec sm" data-act="gps">&#128205; Use my shop\'s GPS</button><button class="btn sec sm" data-act="citygeo">Find from city</button></div><p class="note">Customers see the distance to your shop from these coordinates. Without them you are listed under "no map location".</p>' +
+      '<label class="field"><span>Opening hours (optional text)</span><input id="s-hrs" maxlength="80" placeholder="Mon-Sat 9am - 9pm" value="' + esc(s.hours_text || '') + '"></label>' +
+      '<label class="row" style="margin:6px 0"><input type="checkbox" id="s-open"' + (s.is_open ? ' checked' : '') + '> <b>Shop is open now</b> <span class="note">(customers cannot order while closed)</span></label>' +
+      '<label class="row" style="margin:6px 0"><input type="checkbox" id="s-pub"' + (s.published ? ' checked' : '') + '> <b>Show my shop in the customer store</b></label><div id="s-m" class="msg"></div><button class="btn" data-act="save-shop">Save store</button></div>';
+  }
+  function fillCities() { const s = $('#s-cc'), d = $('#s-cities'); if (s && d) d.innerHTML = (CITIES[s.value] || []).map(c => '<option value="' + esc(c[0]) + '">').join(''); }
+
+  function itemsHTML() {
+    let h = '<div class="bar"><button class="btn" data-act="sync">&#8635; Sync now from Khata</button><span class="note grow">Synced automatically every time your Khata saves. Add category, photo and description here.</span></div>';
+    if (!S.shop) return h + '<div class="empty">Save your store profile first.</div>';
+    if (!S.items.length) return h + '<div class="empty">No products yet. Items need a selling price in My Khata to be listed.</div>';
+    return h + '<div class="grid">' + S.items.map((p, i) => '<div class="card"><div class="row sp"><b>' + esc(p.name) + '</b><span class="pill ' + (+p.qty > 0 ? 'open' : 'closed') + '">' + (+p.qty > 0 ? 'Visible' : 'Sold out - hidden') + '</span></div><div class="note">Price ' + num(p.price) + ' &middot; Available ' + num(p.qty) + ' (Khata stock ' + num(p.owner_qty) + ')</div>' +
+      '<label class="field"><span>Category</span><input data-f="category" data-i="' + i + '" maxlength="40" value="' + esc(p.category) + '"></label><label class="field"><span>Description</span><textarea data-f="description" data-i="' + i + '" rows="2" maxlength="400">' + esc(p.description || '') + '</textarea></label>' +
+      '<div class="row">' + (safeImg(p.image_url) ? '<img alt="" style="width:48px;height:48px;border-radius:8px;object-fit:cover" src="' + esc(safeImg(p.image_url)) + '">' : '') + '<label class="btn sec sm">Photo<input type="file" accept="image/*" hidden data-img="' + i + '"></label><button class="btn sm" data-act="save-item" data-i="' + i + '">Save</button></div></div>').join('') + '</div>';
+  }
+
+  function ordersHTML() {
+    let h = '<div class="bar"><h2 style="margin:0" class="grow">Customer orders</h2><button class="btn sec sm" data-act="reload-orders">Refresh</button></div>';
+    if (S.orders == null) return h + '<div class="empty">Loading\u2026</div>'; if (!S.orders.length) return h + '<div class="empty">No orders yet.</div>';
+    return h + '<div class="grid">' + S.orders.map(o => '<div class="card"><div class="row sp"><b>Order #' + esc(o.order_no) + '</b><span class="pill ' + esc(o.status) + '">' + esc(o.status) + '</span></div><div class="note">' + esc(dt(o.created_at)) + '</div><p style="margin:6px 0"><b>' + esc(o.customer_name || 'Customer') + '</b>' + (o.customer_phone ? ' &middot; <a href="tel:' + esc(o.customer_phone) + '">' + esc(o.customer_phone) + '</a>' : '') + '</p>' + (o.note ? '<p class="note">Note: ' + esc(o.note) + '</p>' : '') +
+      '<table>' + (o.order_items || []).map(i => '<tr><td>' + esc(i.name) + '</td><td>' + num(i.qty) + ' &times; ' + num(i.price) + '</td><td style="text-align:right">' + num(i.line_total) + '</td></tr>').join('') + '</table><div class="row sp" style="margin:8px 0"><b>Total</b><b class="price">' + num(o.total) + '</b></div>' +
+      '<div class="row">' + (NEXT[o.status] || []).map(n => '<button class="btn sm ' + (n === 'cancelled' ? 'bad' : '') + '" data-act="status" data-id="' + esc(o.id) + '" data-s="' + n + '">' + ({ accepted: 'Accept', processing: 'Processing', completed: 'Complete', cancelled: 'Cancel' }[n]) + '</button>').join('') + '</div></div>').join('') + '</div>' +
+      '<p class="note" style="margin-top:12px">Stock is reserved while an order is open. After you complete an order, record the sale in My Khata so your stock stays correct.</p>';
+  }
+
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act, i = +b.dataset.i;
+    try {
+      if (a === 'login') {
+        const r = await sb.auth.signInWithPassword({ email: $('#l-e').value.trim(), password: $('#l-p').value });
+        if (r.error) { $('#l-m').textContent = r.error.message; return; } await boot();
+      } else if (a === 'gps') {
+        if (!navigator.geolocation || !window.isSecureContext) return toast('GPS needs a secure (https) page.');
+        navigator.geolocation.getCurrentPosition(p => { $('#s-lat').value = p.coords.latitude.toFixed(6); $('#s-lng').value = p.coords.longitude.toFixed(6); toast('Coordinates filled. Press Save.'); }, () => toast('Location permission denied. Enter coordinates manually.'), { enableHighAccuracy: true, timeout: 15000 });
+      } else if (a === 'citygeo') {
+        const c = await cityCoords($('#s-cc').value, $('#s-city').value); if (!c) return toast('City not found. Enter coordinates manually.');
+        $('#s-lat').value = c.lat; $('#s-lng').value = c.lng; toast('City centre coordinates filled (approximate).');
+      } else if (a === 'save-shop') {
+        const name = $('#s-name').value.trim(), cc = $('#s-cc').value, lat = $('#s-lat').value.trim(), lng = $('#s-lng').value.trim(), m = $('#s-m');
+        if (!name) { m.textContent = 'Shop name is required.'; return; } if (!cc) { m.textContent = 'Please select a country.'; return; }
+        if ((lat || lng) && !validCoord(lat, lng)) { m.textContent = 'Latitude/longitude are not valid.'; return; }
+        const row = { id: S.user.id, name, country_code: cc, country: COUNTRIES[cc], city: $('#s-city').value.trim() || null, lat: lat ? +lat : null, lng: lng ? +lng : null,
+          hours_text: $('#s-hrs').value.trim() || null, is_open: $('#s-open').checked, published: $('#s-pub').checked, updated_at: new Date().toISOString() };
+        if (S.shop && S.shop.logo_url !== undefined) row.logo_url = S.shop.logo_url;
+        const r = await sb.from('shops').upsert(row).select().maybeSingle(); if (r.error) { m.textContent = r.error.message; return; }
+        S.shop = r.data; toast('Store saved'); await syncNow(true); render();
+      } else if (a === 'sync') await syncNow();
+      else if (a === 'save-item') {
+        const p = S.items[i], cat = document.querySelector('[data-f=category][data-i="' + i + '"]').value.trim() || 'General', desc = document.querySelector('[data-f=description][data-i="' + i + '"]').value.trim() || null;
+        const r = await sb.from('shop_products').update({ category: cat, description: desc, image_url: p.image_url || null }).eq('shop_id', S.user.id).eq('item_id', p.item_id);
+        toast(r.error ? r.error.message : 'Saved'); if (!r.error) { p.category = cat; p.description = desc; }
+      } else if (a === 'status') {
+        const r = await sb.rpc('set_order_status', { p_order: b.dataset.id, p_status: b.dataset.s }); toast(r.error ? r.error.message : 'Order updated'); await loadOrders();
+      } else if (a === 'reload-orders') { S.orders = null; render(); loadOrders(); }
+    } catch (err) { toast(String(err.message || err)); }
+  });
+  document.addEventListener('change', e => {
+    if (e.target.id === 's-cc') fillCities();
+    if (e.target.id === 'logo-f' && e.target.files[0]) resize(e.target.files[0], 128, d => { S.shop = Object.assign(S.shop || {}, { logo_url: d }); $('#logo-av').innerHTML = '<img alt="" src="' + d + '">'; toast('Logo ready. Press Save store.'); });
+    if (e.target.dataset && e.target.dataset.img != null && e.target.files[0]) { const i = +e.target.dataset.img; resize(e.target.files[0], 240, d => { S.items[i].image_url = d; toast('Photo ready. Press Save on that product.'); }); }
+  });
+  $('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.view = b.dataset.v; if (S.user) { if (S.view === 'orders') loadOrders(); if (S.view === 'items') loadItems().then(render); } render(); });
+
+  async function boot() {
+    const { data } = await sb.auth.getSession(); S.user = data && data.session ? data.session.user : null;
+    if (S.user) { await loadShop(); await khataInventory().catch(() => []); if (S.shop) await loadItems(); }
+    render();
+  }
+  boot();
+})();
+
+</script>
+</body></html>
